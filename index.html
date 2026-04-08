@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Is Not an Answer Machine — Interactive Research Literacy Module</title>
+<meta name="description" content="A critical thinking module for researchers who want to use AI as a thinking partner, not a shortcut. Features interactive scenarios, model comparisons, and metacognitive reflection tools." />
+<meta property="og:title" content="AI Is Not an Answer Machine" />
+<meta property="og:description" content="Interactive research literacy module featuring SIFT for AI, Deep Research decoded, and critical thinking scenarios." />
+<meta property="og:type" content="website" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Libre+Franklin:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #080808; color: #e5e5e5; font-family: 'Libre Franklin', 'Helvetica Neue', Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #f59e0b44; color: #fff; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  a { color: inherit; }
+  textarea:focus, button:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr !important; }
+    .nav-links { display: none !important; }
+    .mobile-menu { display: flex !important; }
+    .nav-links.open { display: flex !important; position: absolute; top: 56px; left: 0; right: 0; background: #080808; flex-direction: column; padding: 16px; border-bottom: 1px solid #222; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const SECTIONS = [
+  { id: "home", label: "Start Here" },
+  { id: "gap", label: "The Literacy Gap" },
+  { id: "models", label: "Model Landscape" },
+  { id: "deep", label: "Deep Research" },
+  { id: "sift", label: "SIFT for AI" },
+  { id: "scenarios", label: "Scenarios" },
+  { id: "reflection", label: "Reflect" },
+];
+
+function Reveal({ children, delay = 0 }) {
+  const [visible, setVisible] = useState(false);
+  const ref = useRef();
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setTimeout(() => setVisible(true), delay); obs.disconnect(); } },
+      { threshold: 0.15 }
+    );
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [delay]);
+  return (
+    <div ref={ref} style={{ opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(30px)", transition: "all 0.7s cubic-bezier(.23,1,.32,1)" }}>
+      {children}
+    </div>
+  );
+}
+
+function Badge({ children, color = "#f59e0b" }) {
+  return <span style={{ display: "inline-block", padding: "3px 12px", borderRadius: 20, background: color + "18", color, fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", border: "1px solid " + color + "44" }}>{children}</span>;
+}
+
+function Accordion({ title, children, badge }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ borderLeft: "3px solid " + (open ? "#f59e0b" : "#333"), marginBottom: 12, transition: "border-color 0.3s" }}>
+      <button onClick={() => setOpen(!open)} style={{ width: "100%", textAlign: "left", background: open ? "#1a1a1a" : "transparent", border: "none", color: "#e5e5e5", padding: "16px 20px", cursor: "pointer", fontSize: "1.05rem", fontWeight: 600, display: "flex", alignItems: "center", gap: 12, fontFamily: "inherit" }}>
+        <span style={{ transform: open ? "rotate(90deg)" : "rotate(0)", transition: "transform 0.3s", fontSize: "0.8rem" }}>&#9654;</span>
+        {title}
+        {badge && <span style={{ marginLeft: 8 }}><Badge>{badge}</Badge></span>}
+      </button>
+      <div style={{ maxHeight: open ? 2000 : 0, overflow: "hidden", transition: "max-height 0.5s cubic-bezier(.23,1,.32,1)", padding: open ? "0 20px 20px 20px" : "0 20px" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function ProvocativeCard({ question, subtext }) {
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <div onClick={() => setFlipped(!flipped)} style={{ cursor: "pointer", background: flipped ? "linear-gradient(135deg, #1a1206, #2a1a08)" : "linear-gradient(135deg, #111, #1a1a1a)", border: "1px solid " + (flipped ? "#f59e0b44" : "#333"), borderRadius: 12, padding: 28, minHeight: 140, display: "flex", flexDirection: "column", justifyContent: "center", transition: "all 0.4s", position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", top: 12, right: 16, fontSize: "0.7rem", color: "#666", textTransform: "uppercase", letterSpacing: "0.1em" }}>{flipped ? "Tap to close" : "Tap to reveal"}</div>
+      <p style={{ fontSize: "1.1rem", fontWeight: 600, color: "#e5e5e5", margin: 0, lineHeight: 1.5 }}>{question}</p>
+      {flipped && <p style={{ marginTop: 14, color: "#bbb", fontSize: "0.95rem", lineHeight: 1.6, borderTop: "1px solid #333", paddingTop: 14 }}>{subtext}</p>}
+    </div>
+  );
+}
+
+function ReflectionJournal() {
+  const [entries, setEntries] = useState({ q1: "", q2: "", q3: "", q4: "" });
+  const [saved, setSaved] = useState(false);
+  const questions = [
+    { key: "q1", prompt: "Before this module, how did you typically use AI for research? What was your default behavior?" },
+    { key: "q2", prompt: "Which AI model type (fast, thinking, deep research) most surprised you in terms of its limitations? Why?" },
+    { key: "q3", prompt: "Describe a moment in your research process where you accepted an AI answer without verification. What could you have done differently?" },
+    { key: "q4", prompt: "Write a commitment: one specific habit you will adopt from SIFT for AI in your next research assignment." },
+  ];
+  return (
+    <div style={{ background: "#0d0d0d", border: "1px solid #222", borderRadius: 16, padding: 32 }}>
+      <h3 style={{ color: "#f59e0b", margin: "0 0 8px 0", fontSize: "1.3rem" }}>Metacognitive Reflection Journal</h3>
+      <p style={{ color: "#888", margin: "0 0 28px 0", fontSize: "0.9rem" }}>These prompts scaffold your thinking. There are no right answers — only honest ones.</p>
+      {questions.map((q, i) => (
+        <div key={q.key} style={{ marginBottom: 24 }}>
+          <label style={{ color: "#ccc", fontSize: "0.95rem", fontWeight: 600, display: "block", marginBottom: 8 }}>
+            <span style={{ color: "#f59e0b", marginRight: 8 }}>0{i + 1}</span>{q.prompt}
+          </label>
+          <textarea value={entries[q.key]} onChange={e => { setEntries({...entries, [q.key]: e.target.value}); setSaved(false); }} placeholder="Type your reflection here..." rows={4} style={{ width: "100%", background: "#111", border: "1px solid #333", borderRadius: 8, padding: 14, color: "#e5e5e5", fontSize: "0.95rem", fontFamily: "inherit", resize: "vertical", outline: "none", boxSizing: "border-box" }} />
+        </div>
+      ))}
+      <button onClick={() => setSaved(true)} style={{ background: "#f59e0b", color: "#000", border: "none", padding: "12px 32px", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: "0.95rem" }}>
+        {saved ? "✓ Reflections Noted" : "Save Reflections"}
+      </button>
+    </div>
+  );
+}
+
+function ScenarioEngine() {
+  const scenarios = [
+    {
+      title: "The Confident Citation",
+      setup: "You ask ChatGPT (fast mode) for three scholarly sources supporting the claim that social media causes depression in teens. It returns three papers with authors, journals, and publication years. They look perfect.",
+      question: "What should you do next?",
+      options: [
+        { text: "Copy the citations into your paper — they look legitimate", rating: "dangerous", feedback: "This is the most common mistake. Fast models frequently fabricate citations that look convincing but don't exist. These 'hallucinated' references can torpedo your credibility." },
+        { text: "Search for each paper in Google Scholar to verify it exists", rating: "good", feedback: "Strong instinct. Verifying citations outside the AI is essential. You'll likely find at least one of these papers doesn't exist. This is the 'Track It Down' step in SIFT for AI." },
+        { text: "Ask the AI to confirm the citations are real", rating: "risky", feedback: "The AI will almost always confirm its own outputs, even hallucinated ones. You're asking the source of the error to verify the error. Always verify externally." },
+        { text: "Use a different AI to cross-check the citations", rating: "better", feedback: "Better than asking the same AI, but still insufficient. Another model might hallucinate different details. The gold standard is checking a real database like Google Scholar, PubMed, or your library catalog." },
+      ],
+    },
+    {
+      title: "The Chocolate Memory Trap",
+      setup: "A classmate shares an article: 'Study proves eating chocolate improves memory.' They used AI to summarize it and the summary confirms the claim. They plan to cite it in a health science paper.",
+      question: "What critical thinking moves should you suggest?",
+      options: [
+        { text: "The summary looks solid — tell them it's fine to use", rating: "dangerous", feedback: "Headlines and AI summaries both flatten nuance. The actual study likely examined flavanols (not chocolate), in specific doses, with limited sample sizes. Accepting the surface claim skips all disciplinary reasoning." },
+        { text: "Suggest they find the original study and check the methods", rating: "good", feedback: "Exactly. Was it mice or humans? What was the sample size? Was it flavanol supplements or actual chocolate? The distance between headline and finding is where critical thinking lives." },
+        { text: "Ask the AI to evaluate the strength of evidence for the claim", rating: "better", feedback: "This is Caulfield's 'Follow Up' move — asking AI to generate an evidence-vs-rebuttal table. It surfaces important questions, but they should still verify those questions against the actual paper." },
+        { text: "Do all of the above: evaluate with AI, then track down the original", rating: "best", feedback: "This is the full workflow: use AI to generate a preliminary map of the evidence landscape, then verify against primary sources. This is disciplinary thinking scaffolded by AI." },
+      ],
+    },
+    {
+      title: "The Deep Research Mirage",
+      setup: "You use a Deep Research tool to generate a 15-page report on renewable energy policy in the EU. It has citations, section headers, and looks professional. Your professor requires 'at least 8 scholarly sources.'",
+      question: "How should you evaluate this report before submitting?",
+      options: [
+        { text: "It has more than 8 sources and looks professional — submit it", rating: "dangerous", feedback: "Deep Research reports can look authoritative while containing outdated sources, misrepresented findings, or circular citations from content farms. Length and formatting don't equal quality." },
+        { text: "Spot-check 3-4 of the citations to verify they exist and say what the report claims", rating: "good", feedback: "Smart. Check that sources exist, that quoted findings actually appear in them, and that the dates are current. Even well-built deep research systems can misrepresent what sources say." },
+        { text: "Check whether the sources are primary (journal articles, gov reports) or secondary (news, blogs)", rating: "better", feedback: "Source quality matters enormously. Many deep research tools pull heavily from news aggregators and blogs. Your professor likely wants peer-reviewed or governmental primary sources." },
+        { text: "Use the report as a starting map, then rebuild sections with verified sources", rating: "best", feedback: "This treats AI output as a first draft of your research landscape — not the final product. You're using AI to accelerate discovery while maintaining scholarly standards." },
+      ],
+    },
+  ];
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const s = scenarios[current];
+  return (
+    <div style={{ background: "#0d0d0d", border: "1px solid #222", borderRadius: 16, padding: 32 }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
+        {scenarios.map((sc, i) => (
+          <button key={i} onClick={() => { setCurrent(i); setSelected(null); }} style={{ flex: 1, minWidth: 120, padding: "10px 4px", background: i === current ? "#f59e0b15" : "#111", border: "1px solid " + (i === current ? "#f59e0b" : "#333"), borderRadius: 8, color: i === current ? "#f59e0b" : "#888", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{sc.title}</button>
+        ))}
+      </div>
+      <div style={{ background: "#111", borderRadius: 12, padding: 24, marginBottom: 20, borderLeft: "4px solid #f59e0b" }}>
+        <p style={{ color: "#e5e5e5", margin: 0, fontSize: "0.95rem", lineHeight: 1.7 }}>{s.setup}</p>
+      </div>
+      <p style={{ color: "#f59e0b", fontWeight: 700, fontSize: "1.05rem", margin: "0 0 16px 0" }}>{s.question}</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {s.options.map((opt, i) => {
+          const isSelected = selected === i;
+          const rc = { dangerous: "#ef4444", risky: "#f97316", good: "#22c55e", better: "#3b82f6", best: "#a855f7" };
+          return (
+            <div key={i}>
+              <button onClick={() => setSelected(i)} style={{ width: "100%", textAlign: "left", background: isSelected ? "#1a1a1a" : "#0a0a0a", border: "1px solid " + (isSelected ? rc[opt.rating] : "#222"), borderRadius: 10, padding: "14px 18px", color: "#ddd", fontSize: "0.95rem", cursor: "pointer", fontFamily: "inherit", transition: "all 0.3s" }}>
+                <span style={{ color: "#666", marginRight: 10, fontWeight: 700 }}>{String.fromCharCode(65 + i)}</span>{opt.text}
+              </button>
+              {isSelected && (
+                <div style={{ margin: "8px 0 0 0", padding: "14px 18px", background: rc[opt.rating] + "12", border: "1px solid " + rc[opt.rating] + "44", borderRadius: 8 }}>
+                  <Badge color={rc[opt.rating]}>{opt.rating}</Badge>
+                  <p style={{ color: "#ccc", margin: "10px 0 0 0", fontSize: "0.9rem", lineHeight: 1.6 }}>{opt.feedback}</p>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const MODEL_DATA = [
+  {
+    name: "Fast / Standard", icon: "\u26A1", examples: "GPT-4o, Claude Sonnet, Gemini Flash",
+    desc: "Single-pass response, no extended reasoning, optimized for speed.",
+    strengths: ["Rapid brainstorming and ideation", "Drafting and editing text", "Explaining known concepts", "Code generation for common patterns", "Quick translation and summarization"],
+    weaknesses: ["Confidently fabricates citations", "No source verification", "Cannot access the live web (unless search-enabled)", "Shallow on nuanced or contested topics", "Prone to sycophantic confirmation"],
+    researchUse: "Use as a thinking partner and first-draft generator — never as a source of truth.",
+    danger: "The speed and confidence create an illusion of authority. Students mistake fluency for accuracy.", rating: 2,
+  },
+  {
+    name: "Thinking / Reasoning", icon: "\uD83E\uDDE0", examples: "o3, Claude with extended thinking, Gemini 2.5 Pro",
+    desc: "Extended chain-of-thought reasoning before responding. Better at complex analysis.",
+    strengths: ["Multi-step logical reasoning", "Stronger at math and formal logic", "Can self-correct mid-reasoning", "Better at identifying ambiguity", "More nuanced on complex questions"],
+    weaknesses: ["Still hallucinates — just more convincingly", "Reasoning chain can be circular or flawed", "Slower and more expensive", "Overconfidence in its own reasoning", "Cannot verify facts against external sources"],
+    researchUse: "Use for analyzing arguments, identifying logical gaps, evaluating evidence structure. Always verify outputs.",
+    danger: "The visible 'thinking' process creates false trust. Students assume that showing work = correct work.", rating: 3,
+  },
+  {
+    name: "Deep Research", icon: "\uD83D\uDD2C", examples: "OpenAI Deep Research, Gemini Deep Research, Perplexity",
+    desc: "Agentic systems that iteratively search, analyze, and synthesize into reports.",
+    strengths: ["Searches dozens to hundreds of sources", "Iterative refinement of findings", "Produces structured reports with citations", "Can surface sources you'd never find manually", "Good at broad landscape surveys"],
+    weaknesses: ["Citations may be real but misrepresented", "Biased toward easily-searchable content", "May miss paywalled academic sources", "Report structure can mask shallow analysis", "Quality varies wildly between providers"],
+    researchUse: "Use as a research accelerator to map the landscape. Treat output as a first draft requiring verification.",
+    danger: "The professional formatting and real-looking citations create the strongest illusion of rigor.", rating: 4,
+  },
+  {
+    name: "Custom Instructions / Prompting", icon: "\uD83C\uDFAF", examples: "SIFT for AI prompts, Deep Background, system prompts",
+    desc: "User-crafted prompts that shape AI behavior toward specific critical thinking tasks.",
+    strengths: ["You control the analytical framework", "Can enforce disciplinary reasoning", "Surfaces evidence AND counter-evidence", "Enables 'critical doing' workflows", "Builds metacognitive awareness"],
+    weaknesses: ["Requires prompt literacy to build well", "Only as good as your framing of the question", "Still depends on model's underlying capabilities", "Requires parallel reading to verify outputs", "Takes practice to develop effective prompts"],
+    researchUse: "The highest-leverage approach: shape AI into a research thinking partner rather than an answer machine.",
+    danger: "The danger here is complacency — even good prompts produce outputs that need external verification.", rating: 5,
+  },
+];
+
+function ModelTable() {
+  const [expanded, setExpanded] = useState(null);
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      {MODEL_DATA.map((m, i) => (
+        <div key={i} onClick={() => setExpanded(expanded === i ? null : i)} style={{ background: expanded === i ? "#111" : "#0a0a0a", border: "1px solid " + (expanded === i ? "#f59e0b44" : "#222"), borderRadius: 14, padding: 24, cursor: "pointer", transition: "all 0.3s" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <span style={{ fontSize: "2rem" }}>{m.icon}</span>
+              <div>
+                <h4 style={{ margin: 0, color: "#e5e5e5", fontSize: "1.15rem" }}>{m.name}</h4>
+                <p style={{ margin: "4px 0 0 0", color: "#666", fontSize: "0.8rem" }}>{m.examples}</p>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+              <span style={{ color: "#666", fontSize: "0.75rem", marginRight: 8 }}>Research Readiness</span>
+              {[1,2,3,4,5].map(n => <div key={n} style={{ width: 12, height: 12, borderRadius: "50%", background: n <= m.rating ? "#f59e0b" : "#333" }} />)}
+            </div>
+          </div>
+          <p style={{ color: "#999", fontSize: "0.9rem", margin: "12px 0 0 0" }}>{m.desc}</p>
+          {expanded === i && (
+            <div style={{ marginTop: 20, animation: "fadeIn 0.4s" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }} className="grid-2">
+                <div style={{ background: "#0d1f0d", borderRadius: 10, padding: 18, border: "1px solid #22c55e33" }}>
+                  <h5 style={{ color: "#22c55e", margin: "0 0 10px 0", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Strengths</h5>
+                  {m.strengths.map((s, j) => <p key={j} style={{ color: "#bbb", margin: "6px 0", fontSize: "0.88rem", paddingLeft: 14, borderLeft: "2px solid #22c55e44" }}>{s}</p>)}
+                </div>
+                <div style={{ background: "#1f0d0d", borderRadius: 10, padding: 18, border: "1px solid #ef444433" }}>
+                  <h5 style={{ color: "#ef4444", margin: "0 0 10px 0", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Weaknesses</h5>
+                  {m.weaknesses.map((w, j) => <p key={j} style={{ color: "#bbb", margin: "6px 0", fontSize: "0.88rem", paddingLeft: 14, borderLeft: "2px solid #ef444444" }}>{w}</p>)}
+                </div>
+              </div>
+              <div style={{ background: "#0d0d1f", borderRadius: 10, padding: 18, border: "1px solid #3b82f633", marginBottom: 12 }}>
+                <h5 style={{ color: "#3b82f6", margin: "0 0 6px 0", fontSize: "0.85rem" }}>How to Use for Research</h5>
+                <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem", lineHeight: 1.6 }}>{m.researchUse}</p>
+              </div>
+              <div style={{ background: "#1f1a0d", borderRadius: 10, padding: 18, border: "1px solid #f59e0b33" }}>
+                <h5 style={{ color: "#f59e0b", margin: "0 0 6px 0", fontSize: "0.85rem" }}>The Hidden Danger</h5>
+                <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem", lineHeight: 1.6 }}>{m.danger}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SIFTProcess() {
+  const [activeStep, setActiveStep] = useState(0);
+  const steps = [
+    { letter: "S", title: "Stop", color: "#ef4444",
+      original: "Before you share or react, pause and check your emotional response.",
+      aiVersion: "Before you accept an AI output, pause. Ask: Am I accepting this because it confirms what I already believe? The fluency of AI text triggers premature trust.",
+      activity: "Try this: Ask an AI a question you already have strong opinions about. Notice your reaction when the AI agrees with you vs. when it pushes back. That moment of comfort when AI confirms your view? That's the bias you need to catch." },
+    { letter: "I", title: "Investigate the Source", color: "#3b82f6",
+      original: "Check who is behind the information. Look them up in Wikipedia.",
+      aiVersion: "Investigate what sources the AI is drawing from. Ask it to show its sources, then look those sources up independently. Many AI tools now include citations — but citations can be fabricated or misrepresented.",
+      activity: "Take a claim from an AI response with a citation. Open Google Scholar, your library database, or even Wikipedia to verify: (1) Does this source exist? (2) Does it actually say what the AI claims? You'll be surprised how often the answer to one or both is 'no.'" },
+    { letter: "F", title: "Find Better Coverage", color: "#22c55e",
+      original: "Look for the claim in other sources. Find the best source you can.",
+      aiVersion: "This is parallel reading for AI. Don't rely on a single AI response or a single AI platform. Search for the claim in scholarly databases, news sources, and other AI tools. Cross-reference relentlessly.",
+      activity: "Ask three different AI models the same research question. Compare their answers. Where do they agree? Where do they diverge? The divergences reveal the unstable knowledge — the areas where you need to do your own digging." },
+    { letter: "T", title: "Trace Claims to Original Context", color: "#a855f7",
+      original: "Find the original source of the claim. What was the original context?",
+      aiVersion: "Track AI claims back to their original context. AI summaries strip away crucial context: sample size, methodology limitations, the author's own caveats. The distance between an AI summary and the original finding is where critical thinking lives.",
+      activity: "Using Caulfield's 'Follow Up' technique: paste a claim into AI and prompt it with 'Evaluate the evidence for the claim that [X] and provide a table matching evidence to rebuttals and rating the strength.' Then — and this is key — go read the original source yourself." },
+  ];
+  const step = steps[activeStep];
+  return (
+    <div style={{ background: "#0d0d0d", border: "1px solid #222", borderRadius: 16, overflow: "hidden" }}>
+      <div style={{ display: "flex", borderBottom: "1px solid #222" }}>
+        {steps.map((s, i) => (
+          <button key={i} onClick={() => setActiveStep(i)} style={{ flex: 1, padding: "18px 8px", background: i === activeStep ? "#111" : "transparent", border: "none", borderBottom: i === activeStep ? "3px solid " + s.color : "3px solid transparent", color: i === activeStep ? s.color : "#666", fontSize: "1.4rem", fontWeight: 800, cursor: "pointer", transition: "all 0.3s", fontFamily: "inherit" }}>{s.letter}</button>
+        ))}
+      </div>
+      <div style={{ padding: 28 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+          <span style={{ fontSize: "2.5rem", fontWeight: 900, color: step.color, fontFamily: "'DM Serif Display', Georgia, serif" }}>{step.letter}</span>
+          <div>
+            <h3 style={{ margin: 0, color: "#e5e5e5", fontSize: "1.3rem" }}>{step.title}</h3>
+            <Badge color={step.color}>SIFT for AI</Badge>
+          </div>
+        </div>
+        <div style={{ marginBottom: 20, padding: 18, background: "#111", borderRadius: 10, borderLeft: "3px solid " + step.color + "44" }}>
+          <p style={{ color: "#888", fontSize: "0.8rem", margin: "0 0 4px 0", textTransform: "uppercase", letterSpacing: "0.05em" }}>Original SIFT</p>
+          <p style={{ color: "#aaa", margin: 0, fontSize: "0.9rem", lineHeight: 1.5 }}>{step.original}</p>
+        </div>
+        <div style={{ marginBottom: 20, padding: 18, background: "#111", borderRadius: 10, borderLeft: "3px solid " + step.color }}>
+          <p style={{ color: step.color, fontSize: "0.8rem", margin: "0 0 4px 0", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 700 }}>Adapted for AI Research</p>
+          <p style={{ color: "#ddd", margin: 0, fontSize: "0.95rem", lineHeight: 1.6 }}>{step.aiVersion}</p>
+        </div>
+        <div style={{ padding: 18, background: step.color + "10", borderRadius: 10, border: "1px solid " + step.color + "33" }}>
+          <p style={{ color: step.color, fontSize: "0.8rem", margin: "0 0 4px 0", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 700 }}>Try It Now</p>
+          <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem", lineHeight: 1.6 }}>{step.activity}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DeepResearchExplainer() {
+  const [activeArch, setActiveArch] = useState(0);
+  const architectures = [
+    { name: "DAG Pipeline", tag: "Early / Simple", color: "#3b82f6",
+      desc: "The earliest approach: break a query into an outline, search for each section independently, then stitch results into a report. Think of it like assigning each chapter of a book to a different researcher who never talks to the others.",
+      how: "Query \u2192 Decompose into outline \u2192 Search per section \u2192 Summarize each \u2192 Combine into report",
+      pro: "Simple and fast. Easy to understand.", con: "Sections don't inform each other. Quality is inconsistent because every prompt is hand-tuned. No learning from mistakes.",
+      example: "GPT-Researcher and many open-source tools on GitHub use this pattern.",
+      critical: "When a tool says 'Deep Research' but produces results in seconds, it's likely a DAG. The depth is an illusion — it's breadth (many searches) without iterative refinement." },
+    { name: "FSM (Self-Reflecting)", tag: "Intermediate", color: "#f59e0b",
+      desc: "An evolution of the DAG: the system reviews its own output and decides whether to search more, refine its analysis, or move on. Like a researcher who re-reads their draft and goes back to the library for more evidence.",
+      how: "Query \u2192 Search \u2192 Analyze \u2192 Self-Reflect \u2192 (loop: search more or refine) \u2192 Final report",
+      pro: "Can catch its own gaps. Iterative refinement improves quality.", con: "Still relies on hand-crafted prompts. The self-reflection can be circular — the system may not know what it doesn't know.",
+      example: "Jina AI's deep research implementation and many 'agent' frameworks use this pattern.",
+      critical: "Self-reflection sounds rigorous, but an AI reviewing its own work is fundamentally different from peer review. The system shares all of its own blind spots." },
+    { name: "Trained End-to-End", tag: "Advanced", color: "#22c55e",
+      desc: "Instead of hand-tuning prompts, the entire system is optimized using machine learning. Stanford's STORM, for example, trains the pipeline to produce Wikipedia-quality articles by measuring output quality systematically.",
+      how: "Query \u2192 Trained decomposition \u2192 Trained search \u2192 Trained synthesis \u2192 Evaluated output \u2192 (training feedback loop)",
+      pro: "Measurable quality. Systematic improvement over time.", con: "Requires significant training infrastructure. Quality is bounded by training data and evaluation metrics.",
+      example: "Stanford's STORM system, which generates articles rivaling Wikipedia in quality.",
+      critical: "Even 'trained' systems optimize for specific quality metrics. Wikipedia-quality doesn't mean 'scholarly-quality.' The training objective shapes the blind spots." },
+    { name: "Large Reasoning Model", tag: "Frontier", color: "#a855f7",
+      desc: "The most advanced approach: a model specifically trained through reinforcement learning to research. It doesn't just search and summarize — it reasons about what to search for next based on what it's already found.",
+      how: "Query \u2192 Reasoning model plans research \u2192 Iterative search + analysis cycles \u2192 Graded by AI judge \u2192 Report",
+      pro: "Deepest iterative research. Can adapt strategy mid-research.", con: "Opaque — hard to know why it made specific research choices. Most expensive. Still bounded by searchable web content.",
+      example: "OpenAI's Deep Research, which uses reinforcement learning with evaluation rubrics.",
+      critical: "This is the most impressive and the most dangerous for students. The output looks like it was written by a research analyst. But 'looks like' and 'is equivalent to' are very different things." },
+  ];
+  const arch = architectures[activeArch];
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+        {architectures.map((a, i) => (
+          <button key={i} onClick={() => setActiveArch(i)} style={{ padding: "10px 18px", background: i === activeArch ? a.color + "20" : "#0a0a0a", border: "1px solid " + (i === activeArch ? a.color : "#333"), borderRadius: 8, color: i === activeArch ? a.color : "#888", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer", fontFamily: "inherit", transition: "all 0.3s" }}>{a.name}</button>
+        ))}
+      </div>
+      <div style={{ background: "#0d0d0d", border: "1px solid #222", borderRadius: 14, padding: 28 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+          <h3 style={{ margin: 0, color: "#e5e5e5", fontSize: "1.2rem" }}>{arch.name}</h3>
+          <Badge color={arch.color}>{arch.tag}</Badge>
+        </div>
+        <p style={{ color: "#ccc", fontSize: "0.95rem", lineHeight: 1.7, margin: "0 0 20px 0" }}>{arch.desc}</p>
+        <div style={{ background: "#111", borderRadius: 10, padding: 18, marginBottom: 14, fontFamily: "'JetBrains Mono', monospace", fontSize: "0.85rem", color: arch.color, lineHeight: 1.8, overflowX: "auto", border: "1px solid " + arch.color + "33" }}>{arch.how}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }} className="grid-2">
+          <div style={{ background: "#0d1f0d", borderRadius: 10, padding: 16, border: "1px solid #22c55e22" }}>
+            <p style={{ color: "#22c55e", fontSize: "0.8rem", margin: "0 0 4px 0", fontWeight: 700, textTransform: "uppercase" }}>Strength</p>
+            <p style={{ color: "#bbb", margin: 0, fontSize: "0.88rem" }}>{arch.pro}</p>
+          </div>
+          <div style={{ background: "#1f0d0d", borderRadius: 10, padding: 16, border: "1px solid #ef444422" }}>
+            <p style={{ color: "#ef4444", fontSize: "0.8rem", margin: "0 0 4px 0", fontWeight: 700, textTransform: "uppercase" }}>Limitation</p>
+            <p style={{ color: "#bbb", margin: 0, fontSize: "0.88rem" }}>{arch.con}</p>
+          </div>
+        </div>
+        <div style={{ background: "#111", borderRadius: 10, padding: 16, marginBottom: 14 }}>
+          <p style={{ color: "#888", fontSize: "0.8rem", margin: "0 0 4px 0", fontWeight: 700, textTransform: "uppercase" }}>Real-World Example</p>
+          <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem" }}>{arch.example}</p>
+        </div>
+        <div style={{ background: "#1f1a0d", borderRadius: 10, padding: 16, border: "1px solid #f59e0b33" }}>
+          <p style={{ color: "#f59e0b", fontSize: "0.8rem", margin: "0 0 4px 0", fontWeight: 700, textTransform: "uppercase" }}>Critical Thinking Checkpoint</p>
+          <p style={{ color: "#ddd", margin: 0, fontSize: "0.9rem", lineHeight: 1.6 }}>{arch.critical}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SelfAssessment() {
+  const [answers, setAnswers] = useState({});
+  const [showResults, setShowResults] = useState(false);
+  const questions = [
+    { q: "When AI gives me a citation, I verify it exists before using it.", options: ["Always", "Sometimes", "Rarely", "Never"] },
+    { q: "I use more than one AI tool when researching a topic.", options: ["Always", "Sometimes", "Rarely", "Never"] },
+    { q: "I read the original source that AI cites, not just the AI's summary.", options: ["Always", "Sometimes", "Rarely", "Never"] },
+    { q: "I can explain the difference between a fast model and a reasoning model.", options: ["Confidently", "Roughly", "Not really", "No idea"] },
+    { q: "I craft specific follow-up prompts rather than accepting the first response.", options: ["Always", "Sometimes", "Rarely", "Never"] },
+    { q: "I consider what the AI might be getting wrong, even when the answer sounds good.", options: ["Always", "Sometimes", "Rarely", "Never"] },
+  ];
+  const scores = { Always: 3, Confidently: 3, Sometimes: 2, Roughly: 2, Rarely: 1, "Not really": 1, Never: 0, "No idea": 0 };
+  const total = Object.values(answers).reduce((s, a) => s + (scores[a] || 0), 0);
+  const max = questions.length * 3;
+  return (
+    <div style={{ background: "#0d0d0d", border: "1px solid #222", borderRadius: 16, padding: 32 }}>
+      <h3 style={{ color: "#f59e0b", margin: "0 0 8px 0", fontSize: "1.2rem" }}>AI Research Readiness Self-Assessment</h3>
+      <p style={{ color: "#888", margin: "0 0 24px 0", fontSize: "0.9rem" }}>Be honest. This is for you, not for a grade.</p>
+      {questions.map((q, i) => (
+        <div key={i} style={{ marginBottom: 20 }}>
+          <p style={{ color: "#ccc", margin: "0 0 10px 0", fontSize: "0.95rem" }}><span style={{ color: "#f59e0b", fontWeight: 700 }}>{i+1}.</span> {q.q}</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {q.options.map(opt => (
+              <button key={opt} onClick={() => setAnswers({...answers, [i]: opt})} style={{ padding: "8px 16px", background: answers[i] === opt ? "#f59e0b20" : "#111", border: "1px solid " + (answers[i] === opt ? "#f59e0b" : "#333"), borderRadius: 6, color: answers[i] === opt ? "#f59e0b" : "#999", fontSize: "0.85rem", cursor: "pointer", fontFamily: "inherit" }}>{opt}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+      {Object.keys(answers).length === questions.length && !showResults && (
+        <button onClick={() => setShowResults(true)} style={{ background: "#f59e0b", color: "#000", border: "none", padding: "12px 28px", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: "0.95rem" }}>See My Profile</button>
+      )}
+      {showResults && (
+        <div style={{ marginTop: 20, padding: 24, background: "#111", borderRadius: 12, border: "1px solid #f59e0b44" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 16 }}>
+            <div style={{ width: 60, height: 60, borderRadius: "50%", background: "conic-gradient(#f59e0b " + (total/max)*360 + "deg, #333 0deg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: 48, height: 48, borderRadius: "50%", background: "#111", display: "flex", alignItems: "center", justifyContent: "center", color: "#f59e0b", fontWeight: 800, fontSize: "0.85rem" }}>{total}/{max}</div>
+            </div>
+            <div>
+              <h4 style={{ margin: 0, color: "#e5e5e5" }}>
+                {total >= 15 ? "Critical Researcher" : total >= 10 ? "Developing Researcher" : total >= 5 ? "Surface-Level User" : "Answer Machine Dependent"}
+              </h4>
+              <p style={{ margin: "4px 0 0 0", color: "#888", fontSize: "0.85rem" }}>
+                {total >= 15 ? "You approach AI with healthy skepticism and strong verification habits."
+                  : total >= 10 ? "You have some good habits but there are gaps in your verification process."
+                  : total >= 5 ? "You tend to trust AI outputs more than you should. This module is especially for you."
+                  : "You're treating AI as an oracle. Time to fundamentally rethink your approach."}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  const [activeSection, setActiveSection] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const scrollToSection = (id) => { setActiveSection(id); setMenuOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
+
+  return (
+    <div style={{ background: "#080808", color: "#e5e5e5", minHeight: "100vh", fontFamily: "'Libre Franklin', 'Helvetica Neue', Helvetica, sans-serif" }}>
+      <nav style={{ position: "sticky", top: 0, zIndex: 100, background: "#080808ee", backdropFilter: "blur(12px)", borderBottom: "1px solid #1a1a1a", padding: "0 24px" }}>
+        <div style={{ maxWidth: 960, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 56 }}>
+          <span style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "1.1rem", color: "#f59e0b", cursor: "pointer" }} onClick={() => scrollToSection("home")}>AI Research Literacy</span>
+          <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} style={{ display: "none", background: "none", border: "none", color: "#e5e5e5", fontSize: "1.5rem", cursor: "pointer" }}>{menuOpen ? "\u2715" : "\u2630"}</button>
+          <div className={"nav-links" + (menuOpen ? " open" : "")} style={{ display: "flex", gap: 4 }}>
+            {SECTIONS.map(s => (
+              <button key={s.id} onClick={() => scrollToSection(s.id)} style={{ padding: "8px 14px", background: "none", border: "none", color: activeSection === s.id ? "#f59e0b" : "#666", fontSize: "0.78rem", fontWeight: 600, cursor: "pointer", letterSpacing: "0.02em", fontFamily: "inherit", transition: "color 0.3s", textTransform: "uppercase" }}>{s.label}</button>
+            ))}
+          </div>
+        </div>
+      </nav>
+
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 24px" }}>
+        {/* HERO */}
+        <section id="home" style={{ padding: "100px 0 80px", textAlign: "center", position: "relative" }}>
+          <div style={{ position: "absolute", top: 40, left: "50%", transform: "translateX(-50%)", width: 300, height: 300, background: "radial-gradient(circle, #f59e0b11 0%, transparent 70%)", borderRadius: "50%", pointerEvents: "none" }} />
+          <Reveal><Badge>Interactive Module</Badge></Reveal>
+          <Reveal delay={100}>
+            <h1 style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "clamp(2.2rem, 5.5vw, 3.8rem)", fontWeight: 400, color: "#fff", margin: "24px 0", lineHeight: 1.15, letterSpacing: "-0.02em" }}>
+              AI Is Not an<br /><span style={{ color: "#f59e0b", fontStyle: "italic" }}>Answer Machine</span>
+            </h1>
+          </Reveal>
+          <Reveal delay={200}>
+            <p style={{ fontSize: "1.15rem", color: "#888", maxWidth: 620, margin: "0 auto 36px", lineHeight: 1.7 }}>
+              A critical thinking module for researchers who want to use AI as a thinking partner — not a shortcut. Learn to interrogate, verify, and think alongside the machine.
+            </p>
+          </Reveal>
+          <Reveal delay={300}>
+            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              <button onClick={() => scrollToSection("gap")} style={{ background: "#f59e0b", color: "#000", border: "none", padding: "14px 32px", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: "0.95rem", fontFamily: "inherit" }}>Begin the Module</button>
+              <button onClick={() => scrollToSection("models")} style={{ background: "transparent", color: "#f59e0b", border: "1px solid #f59e0b44", padding: "14px 32px", borderRadius: 8, fontWeight: 600, cursor: "pointer", fontSize: "0.95rem", fontFamily: "inherit" }}>Jump to Model Comparison</button>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* THE LITERACY GAP */}
+        <section id="gap" style={{ padding: "60px 0" }}>
+          <Reveal>
+            <Badge color="#ef4444">The Problem</Badge>
+            <h2 style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "2rem", margin: "12px 0 16px", color: "#fff" }}>The AI Literacy Gap</h2>
+            <p style={{ color: "#999", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: 32 }}>
+              Most students use AI the way they use a calculator: type in a question, get an answer, move on. But AI isn't a calculator. It's a probabilistic text generator that is <em>extremely good</em> at sounding confident, even when it's wrong. The gap between how students <em>use</em> AI and how they <em>should</em> use AI is where academic integrity, research quality, and genuine learning all break down.
+            </p>
+          </Reveal>
+          <Reveal delay={100}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 40 }} className="grid-2">
+              {[
+                { num: "58%", label: "of students say they lack sufficient AI knowledge and skills", src: "Digital Education Council Global Survey, 2024 (3,839 students, 16 countries)" },
+                { num: "47%", label: "of student-submitted AI citations had incorrect or fabricated details", src: "Watson, University of Mississippi, The Serials Librarian, 2024" },
+                { num: "5%", label: "of students said they were fully aware of their institution's AI guidelines", src: "Digital Education Council Global Survey, 2024" },
+              ].map((stat, i) => (
+                <div key={i} style={{ background: "#0d0d0d", border: "1px solid #222", borderRadius: 12, padding: 24, textAlign: "center" }}>
+                  <div style={{ fontSize: "2.5rem", fontWeight: 900, color: "#f59e0b", fontFamily: "'DM Serif Display', Georgia, serif" }}>{stat.num}</div>
+                  <p style={{ color: "#aaa", fontSize: "0.88rem", margin: "8px 0 0", lineHeight: 1.5 }}>{stat.label}</p>
+                  <p style={{ color: "#555", fontSize: "0.72rem", margin: "8px 0 0", lineHeight: 1.4, fontStyle: "italic" }}>{stat.src}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal delay={200}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 32 }} className="grid-2">
+              <ProvocativeCard question="If you can't tell when AI is wrong, what makes you think you can tell when it's right?" subtext="Confirmation bias is amplified by AI. We accept outputs that match our expectations and only question outputs that surprise us. The most dangerous AI errors are the ones that feel correct." />
+              <ProvocativeCard question="When was the last time you disagreed with an AI response — and won?" subtext="AI systems are trained to be agreeable. When you push back, many will simply capitulate and agree with your correction — even if you were wrong. This sycophancy makes AI unreliable as a debate partner unless you structure the interaction carefully." />
+            </div>
+          </Reveal>
+          <Reveal delay={300}>
+            <Accordion title="Why 'Just Google It' Doesn't Work Anymore" badge="Deep Dive">
+              <p style={{ color: "#bbb", lineHeight: 1.7, fontSize: "0.95rem" }}>
+                For two decades, the default research advice was "check it on Google." But the information environment has fundamentally changed. Search results are increasingly AI-generated, SEO-optimized content farms rank above primary sources, and the sheer volume of synthetic content makes it harder to distinguish signal from noise. As Mike Caulfield argues, the old model of "things to think about" — long checklists of quality indicators — was never very effective. What works is <em>critical doing</em>: specific, testable actions that generate better information. That's what this module teaches.
+              </p>
+            </Accordion>
+            <Accordion title="The Dunning-Kruger Effect of AI Fluency" badge="Concept">
+              <p style={{ color: "#bbb", lineHeight: 1.7, fontSize: "0.95rem" }}>
+                AI outputs are grammatically perfect, well-structured, and confidently stated. This creates a specific cognitive trap: the output <em>looks</em> like expert knowledge, which makes novices believe they've received expert knowledge. But fluency is not accuracy. The most dangerous AI hallucinations aren't the obviously wrong ones — they're the ones that are 95% correct with a critical 5% error buried in the middle. Detecting that 5% requires the kind of disciplinary knowledge that comes from actually engaging with sources, not just reading summaries.
+              </p>
+            </Accordion>
+          </Reveal>
+        </section>
+
+        {/* MODEL LANDSCAPE */}
+        <section id="models" style={{ padding: "60px 0" }}>
+          <Reveal>
+            <Badge color="#3b82f6">Know Your Tools</Badge>
+            <h2 style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "2rem", margin: "12px 0 16px", color: "#fff" }}>The AI Model Landscape</h2>
+            <p style={{ color: "#999", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: 12 }}>
+              Not all AI is created equal. The model you choose — and <em>how</em> you use it — fundamentally shapes the quality and reliability of what you get back. Tap each model type to explore its strengths, weaknesses, and hidden dangers for research.
+            </p>
+            <p style={{ color: "#666", fontSize: "0.85rem", marginBottom: 32, fontStyle: "italic" }}>Tap any card to expand the full analysis.</p>
+          </Reveal>
+          <Reveal delay={100}><ModelTable /></Reveal>
+          <Reveal delay={200}>
+            <div style={{ marginTop: 32, background: "#111", borderRadius: 14, padding: 28, border: "1px solid #f59e0b22" }}>
+              <h3 style={{ color: "#f59e0b", margin: "0 0 12px", fontSize: "1.1rem" }}>The Key Insight</h3>
+              <p style={{ color: "#ccc", margin: 0, fontSize: "1rem", lineHeight: 1.7 }}>
+                Moving from left to right in this table — from fast models to custom instructions — represents a shift from <strong style={{ color: "#fff" }}>passive consumption</strong> to <strong style={{ color: "#fff" }}>active partnership</strong>. The models don't get "smarter" so much as <em>you</em> get more involved. Research readiness isn't a property of the AI. It's a property of <em>your relationship with the AI</em>.
+              </p>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* DEEP RESEARCH */}
+        <section id="deep" style={{ padding: "60px 0" }}>
+          <Reveal>
+            <Badge color="#a855f7">Under the Hood</Badge>
+            <h2 style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "2rem", margin: "12px 0 16px", color: "#fff" }}>Deep Research: Decoded</h2>
+            <p style={{ color: "#999", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: 12 }}>
+              "Deep Research" is the RAG of 2025 — every AI company is slapping the label on their product. But as Han Lee documents, these systems range from simple search-and-stitch pipelines to sophisticated reasoning agents. Understanding the architecture helps you calibrate your trust.
+            </p>
+            <p style={{ color: "#666", fontSize: "0.85rem", marginBottom: 32 }}>
+              Based on Han Lee's technical analysis: <a href="https://leehanchung.github.io/blogs/2025/02/26/deep-research/" target="_blank" rel="noopener" style={{ color: "#a855f7" }}>The Differences between Deep Research, Deep Research, and Deep Research</a>
+            </p>
+          </Reveal>
+          <Reveal delay={100}><DeepResearchExplainer /></Reveal>
+          <Reveal delay={200}>
+            <div style={{ marginTop: 32 }}>
+              <Accordion title="What Does This Mean for Your Research Paper?" badge="Activity">
+                <p style={{ color: "#bbb", lineHeight: 1.7, fontSize: "0.95rem", marginBottom: 16 }}>Before you use a "Deep Research" tool for your next assignment, answer these questions:</p>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {["Which type of architecture does this tool likely use? (Check if it iterates or just does a single pass.)",
+                    "Does it show me the sources it searched, or just the final output?",
+                    "Can I access the original sources it cites, or does it only give me summaries?",
+                    "Did it search academic databases, or only the open web?",
+                    "How recent are the sources? Could this topic have changed since the sources were published?"
+                  ].map((q, i) => (
+                    <div key={i} style={{ padding: "12px 16px", background: "#111", borderRadius: 8, borderLeft: "3px solid #a855f744" }}>
+                      <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem" }}><span style={{ color: "#a855f7", fontWeight: 700, marginRight: 8 }}>{i+1}.</span>{q}</p>
+                    </div>
+                  ))}
+                </div>
+              </Accordion>
+              <Accordion title="The Competitive Landscape: Who's Building What" badge="Context">
+                <p style={{ color: "#bbb", lineHeight: 1.7, fontSize: "0.95rem" }}>
+                  Lee maps the deep research landscape along two axes: <strong style={{ color: "#ddd" }}>research depth</strong> (how many iterative cycles a service performs) and <strong style={{ color: "#ddd" }}>training sophistication</strong> (from hand-tuned prompts to reinforcement learning). OpenAI's Deep Research sits in the high-depth, high-training quadrant — optimized specifically for research through RL. Google's Gemini Deep Research uses instruction-fine-tuned models with moderate iteration. Many open-source tools cluster in the low-depth, hand-tuned quadrant: they search broadly but don't refine iteratively. When choosing a tool, knowing where it sits on this map helps you calibrate how much verification work you'll need to do yourself.
+                </p>
+              </Accordion>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* SIFT FOR AI */}
+        <section id="sift" style={{ padding: "60px 0" }}>
+          <Reveal>
+            <Badge color="#22c55e">Framework</Badge>
+            <h2 style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "2rem", margin: "12px 0 16px", color: "#fff" }}>SIFT for AI: Critical Doing</h2>
+            <p style={{ color: "#999", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: 12 }}>
+              Mike Caulfield invented the SIFT framework for information literacy in 2017. Now he's adapting it for the AI age. The core insight remains the same: <em>the secret to knowing things is doing things</em>. Don't just think about whether AI is trustworthy — take specific actions to find out.
+            </p>
+            <p style={{ color: "#666", fontSize: "0.85rem", marginBottom: 32 }}>
+              Based on: <a href="https://mikecaulfield.substack.com/p/sift-for-ai-introduction-and-pedagogy" target="_blank" rel="noopener" style={{ color: "#22c55e" }}>SIFT for AI: Introduction and Pedagogy</a> by Mike Caulfield
+            </p>
+          </Reveal>
+          <Reveal delay={100}><SIFTProcess /></Reveal>
+          <Reveal delay={200}>
+            <div style={{ marginTop: 32 }}>
+              <Accordion title="Caulfield's Three Legs of the Stool" badge="Framework">
+                <p style={{ color: "#bbb", lineHeight: 1.7, fontSize: "0.95rem" }}>
+                  What made SIFT successful wasn't just the acronym — it was the combination of three elements that most AI literacy approaches still lack. First, <strong style={{ color: "#ddd" }}>smart categories of moves</strong>: not dozens of things to think about, but the most important things to <em>do</em>, organized into memorable action categories. Second, <strong style={{ color: "#ddd" }}>battle-tested techniques</strong>: each move was refined against hundreds of examples, with steps shaved off and applicability broadened over time. Third, <strong style={{ color: "#ddd" }}>active pedagogy</strong>: students don't just learn about SIFT — they do SIFT in class, watching each other find information and synthesizing results in real time. When people ask "What is SIFT for AI?", they're asking for something that achieves all three legs for AI-assisted research.
+                </p>
+              </Accordion>
+              <Accordion title="The 'Get It In, Track It Down, Follow Up' Workflow" badge="Technique">
+                <p style={{ color: "#bbb", lineHeight: 1.7, fontSize: "0.95rem", marginBottom: 14 }}>Caulfield's emerging framework for AI-assisted research centers on three concrete moves:</p>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <div style={{ padding: 16, background: "#111", borderRadius: 10, borderLeft: "3px solid #22c55e" }}>
+                    <p style={{ color: "#22c55e", fontSize: "0.8rem", margin: "0 0 4px", fontWeight: 700, textTransform: "uppercase" }}>Get It In</p>
+                    <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem", lineHeight: 1.6 }}>Put the claim, question, or source into the AI. The first response isn't really for you — it's for grounding the model in the topic. Caulfield advises: "throw the first response away." You're booting the system up, not getting your answer.</p>
+                  </div>
+                  <div style={{ padding: 16, background: "#111", borderRadius: 10, borderLeft: "3px solid #3b82f6" }}>
+                    <p style={{ color: "#3b82f6", fontSize: "0.8rem", margin: "0 0 4px", fontWeight: 700, textTransform: "uppercase" }}>Track It Down</p>
+                    <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem", lineHeight: 1.6 }}>Jump to the sources the AI references. Follow the links. Find the original study, article, or dataset. Verify it exists and says what the AI claims. This is where AI literacy meets traditional information literacy.</p>
+                  </div>
+                  <div style={{ padding: 16, background: "#111", borderRadius: 10, borderLeft: "3px solid #a855f7" }}>
+                    <p style={{ color: "#a855f7", fontSize: "0.8rem", margin: "0 0 4px", fontWeight: 700, textTransform: "uppercase" }}>Follow Up</p>
+                    <p style={{ color: "#ccc", margin: 0, fontSize: "0.9rem", lineHeight: 1.6 }}>Now use targeted prompts to go deeper. "Evaluate the evidence for this claim." "What are the strongest counterarguments?" "What would a [discipline] expert say about this methodology?" This is where you transform AI from answer machine to thinking partner.</p>
+                  </div>
+                </div>
+              </Accordion>
+              <Accordion title="Why 'Critical Doing' Beats 'Critical Thinking'" badge="Philosophy">
+                <p style={{ color: "#bbb", lineHeight: 1.7, fontSize: "0.95rem" }}>
+                  Caulfield's central argument is that information literacy programs failed when they focused on giving students "things to think about" — long checklists, dozens of quality indicators, abstract concepts about source evaluation. SIFT worked because it focused on <em>things to do</em>. When students engaged in critical doing and then started thinking, they turned out to be perfectly capable of critical thinking. The doing comes first; the thinking follows. The same principle applies to AI: instead of lecturing students about hallucination risks, give them a concrete workflow that makes verification a <em>habit</em>, not a concept.
+                </p>
+              </Accordion>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* SCENARIOS */}
+        <section id="scenarios" style={{ padding: "60px 0" }}>
+          <Reveal>
+            <Badge color="#f97316">Practice</Badge>
+            <h2 style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "2rem", margin: "12px 0 16px", color: "#fff" }}>Scenario Lab</h2>
+            <p style={{ color: "#999", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: 32 }}>
+              Test your instincts. These scenarios are drawn from real situations students encounter. Choose your response and see how it rates — from dangerous to best practice.
+            </p>
+          </Reveal>
+          <Reveal delay={100}><ScenarioEngine /></Reveal>
+          <Reveal delay={200}><div style={{ marginTop: 32 }}><SelfAssessment /></div></Reveal>
+        </section>
+
+        {/* REFLECTION */}
+        <section id="reflection" style={{ padding: "60px 0 100px" }}>
+          <Reveal>
+            <Badge color="#8b5cf6">Metacognition</Badge>
+            <h2 style={{ fontFamily: "'DM Serif Display', Georgia, serif", fontSize: "2rem", margin: "12px 0 16px", color: "#fff" }}>Reflect on Your Practice</h2>
+            <p style={{ color: "#999", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: 32 }}>
+              Metacognition — thinking about your own thinking — is the highest-leverage skill in research. These prompts ask you to examine not just <em>what</em> you learned, but <em>how</em> your thinking shifted.
+            </p>
+          </Reveal>
+          <Reveal delay={100}><ReflectionJournal /></Reveal>
+          <Reveal delay={200}>
+            <div style={{ marginTop: 40, padding: 28, background: "#0d0d0d", borderRadius: 14, border: "1px solid #222" }}>
+              <h3 style={{ color: "#f59e0b", margin: "0 0 16px", fontSize: "1.1rem" }}>Key Commitments</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }} className="grid-2">
+                {[
+                  { icon: "\uD83D\uDED1", text: "I will STOP before accepting AI output at face value" },
+                  { icon: "\uD83D\uDD0D", text: "I will verify citations in real databases, not by asking the AI" },
+                  { icon: "\uD83D\uDCDA", text: "I will read original sources, not just AI summaries" },
+                  { icon: "\uD83E\uDD14", text: "I will use follow-up prompts that challenge, not just confirm" },
+                  { icon: "\uD83D\uDD04", text: "I will cross-reference across multiple tools and sources" },
+                  { icon: "\uD83D\uDCDD", text: "I will treat AI output as a first draft map, not a finished product" },
+                ].map((c, i) => (
+                  <div key={i} style={{ padding: 16, background: "#111", borderRadius: 10, display: "flex", alignItems: "center", gap: 12, border: "1px solid #1a1a1a" }}>
+                    <span style={{ fontSize: "1.5rem" }}>{c.icon}</span>
+                    <span style={{ color: "#ccc", fontSize: "0.9rem" }}>{c.text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={300}>
+            <div style={{ marginTop: 40, padding: "40px 0", borderTop: "1px solid #1a1a1a" }}>
+              <h3 style={{ color: "#888", fontSize: "1rem", margin: "0 0 20px", textAlign: "center" }}>Sources & References</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 720, margin: "0 auto" }}>
+                {[
+                  { label: "Digital Education Council (2024).", detail: "Global AI Student Survey 2024. 3,839 students across 16 countries.", url: "https://www.digitaleducationcouncil.com/post/what-students-want-key-results-from-dec-global-ai-student-survey-2024" },
+                  { label: "Watson, A.P. (2024).", detail: "\"Hallucinated Citation Analysis: Delving into Student-Submitted AI-Generated Sources at the University of Mississippi.\" The Serials Librarian, 85(5-6).", url: "https://www.tandfonline.com/doi/abs/10.1080/0361526X.2024.2433640" },
+                  { label: "Walters & Wilder (2023).", detail: "\"Fabrication and errors in the bibliographic citations generated by ChatGPT.\" Scientific Reports. Found 55% GPT-3.5 and 18% GPT-4 citation fabrication rates.", url: "https://www.nature.com/articles/s41598-023-41032-5" },
+                  { label: "HEPI / Kortext (2025).", detail: "Student Generative AI Survey 2025. 1,041 UK undergraduates surveyed by Savanta.", url: "https://www.hepi.ac.uk/reports/student-generative-ai-survey-2025/" },
+                  { label: "Lee, H. (2025).", detail: "\"The Differences between Deep Research, Deep Research, and Deep Research.\" Technical blog post analyzing deep research architectures.", url: "https://leehanchung.github.io/blogs/2025/02/26/deep-research/" },
+                  { label: "Caulfield, M. (2025).", detail: "\"SIFT for AI: Introduction and Pedagogy.\" The End(s) of Argument, Substack.", url: "https://mikecaulfield.substack.com/p/sift-for-ai-introduction-and-pedagogy" },
+                  { label: "Nature (2026).", detail: "\"Hallucinated citations are polluting the scientific literature.\" Analysis of AI-generated citation contamination.", url: "https://www.nature.com/articles/d41586-026-00969-z" },
+                ].map((ref, i) => (
+                  <div key={i} style={{ padding: "10px 14px", background: "#0a0a0a", borderRadius: 8, borderLeft: "2px solid #333" }}>
+                    <a href={ref.url} target="_blank" rel="noopener" style={{ color: "#999", fontSize: "0.8rem", textDecoration: "none", lineHeight: 1.5 }}>
+                      <strong style={{ color: "#bbb" }}>{ref.label}</strong> {ref.detail}
+                    </a>
+                  </div>
+                ))}
+              </div>
+              <p style={{ color: "#333", fontSize: "0.75rem", marginTop: 24, textAlign: "center" }}>Built as an open educational resource. Host on GitHub Pages. Remix freely.</p>
+            </div>
+          </Reveal>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById("root"));
+</script>
+</body>
+</html>
